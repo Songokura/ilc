@@ -21,6 +21,7 @@
     'wa.form': 'Здравствуйте. Заявка с сайта ILC. Имя: {name}. Телефон: {phone}. Компания / БИН: {company}. Ситуация: {situation}.'
   };
   $$('[data-i18n]').forEach(function (el) { var k = el.getAttribute('data-i18n'); if (!(k in RU)) RU[k] = el.innerHTML; });
+  $$('[data-i18n-al]').forEach(function (el) { var k = el.getAttribute('data-i18n-al'); if (!(k in RU)) RU[k] = el.getAttribute('aria-label'); });
   function tr(k) {
     var kk = window.SITE_KK;
     if (lang === 'kk' && kk && kk[k] != null) return kk[k];
@@ -38,6 +39,7 @@
       if (el.id === 'echoName' && echoTyped) return;
       el.innerHTML = tr(el.getAttribute('data-i18n'));
     });
+    $$('[data-i18n-al]').forEach(function (el) { el.setAttribute('aria-label', tr(el.getAttribute('data-i18n-al'))); });
     $$('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang)); });
     setWa();
     if (window.ScrollTrigger) ScrollTrigger.refresh();
@@ -248,6 +250,78 @@
     }
     addEventListener('load', function () { ScrollTrigger.refresh(); });
   }
+
+  /* ---------- команда: фото и имя подсвечивают друг друга ---------- */
+  (function () {
+    var team = $('#komanda'); if (!team) return;
+    var items = $$('[data-p]', team), cur = null;
+    function pick(n) {
+      cur = n;
+      team.classList.toggle('pick', !!n);
+      items.forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-p') === n); });
+    }
+    items.forEach(function (el) {
+      var n = el.getAttribute('data-p');
+      el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') pick(n); });
+      el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') pick(null); });
+      el.addEventListener('focus', function () { pick(n); });
+      el.addEventListener('blur', function () { setTimeout(function () { if (!team.contains(d.activeElement)) pick(null); }, 0); });
+      el.addEventListener('click', function (e) { if (e.pointerType !== 'mouse') pick(n); });
+    });
+    d.addEventListener('pointerdown', function (e) { if (cur && !e.target.closest('#komanda [data-p]')) pick(null); });
+  })();
+
+  /* ---------- благодарственные письма: лента и просмотр ---------- */
+  (function () {
+    var tk = $('#ltTrack'); if (!tk) return;
+    var prev = $('#ltPrev'), next = $('#ltNext'), nav = $('.lt-nav'), cards = $$('.lt', tk);
+    function step() { var li = $('li', tk); return li ? li.getBoundingClientRect().width + (parseFloat(getComputedStyle(tk).columnGap) || 16) : 260; }
+    function upd() {
+      var max = tk.scrollWidth - tk.clientWidth;
+      nav.hidden = max < 4;
+      prev.disabled = tk.scrollLeft < 4;
+      next.disabled = tk.scrollLeft > max - 4;
+    }
+    prev.addEventListener('click', function () { tk.scrollBy({ left: -step(), behavior: reduce ? 'auto' : 'smooth' }); });
+    next.addEventListener('click', function () { tk.scrollBy({ left: step(), behavior: reduce ? 'auto' : 'smooth' }); });
+    tk.addEventListener('scroll', upd, { passive: true });
+    addEventListener('resize', upd); addEventListener('load', upd); upd();
+    tk.addEventListener('keydown', function (e) {
+      if (e.target !== tk) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); next.click(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); prev.click(); }
+    });
+
+    var dlg = $('#lbx'), img = $('#lbxImg'), cap = $('#lbxCap'), at = 0;
+    if (!dlg || !dlg.showModal) {
+      cards.forEach(function (c) { c.addEventListener('click', function () { window.open(c.getAttribute('data-full'), '_blank'); }); });
+      return;
+    }
+    function show(i) {
+      at = (i + cards.length) % cards.length;
+      var c = cards[at], t = $('img', c);
+      img.src = c.getAttribute('data-full'); img.alt = t.alt;
+      cap.textContent = $('b', c).textContent;
+    }
+    function close() { dlg.close(); }
+    dlg.addEventListener('close', function () {
+      body.classList.toggle('lbx-open', false); if (lenis) lenis.start();
+      var c = cards[at]; if (c) c.focus({ preventScroll: true });
+    });
+    cards.forEach(function (c, i) {
+      c.addEventListener('click', function () {
+        show(i); dlg.showModal(); body.classList.add('lbx-open'); if (lenis) lenis.stop();
+      });
+    });
+    $('#lbxP').addEventListener('click', function () { show(at - 1); });
+    $('#lbxN').addEventListener('click', function () { show(at + 1); });
+    $('#lbxX').addEventListener('click', close);
+    dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.classList.contains('lbx-f')) close(); });
+    dlg.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') show(at + 1);
+      if (e.key === 'ArrowLeft') show(at - 1);
+    });
+  })();
 
   /* ---------- вопросы ---------- */
   $$('#faq .qa').forEach(function (qa) {
