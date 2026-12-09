@@ -33,6 +33,24 @@
   }
   var echoTyped = false, h1Split = null;
   function dropSplit() { if (h1Split) { if (window.gsap) gsap.killTweensOf(h1Split.words); h1Split.revert(); h1Split = null; } }
+  /* разбивка заголовка на слова строчными span: переносы и неразрывные пробелы не меняются, снятие без прыжка */
+  function splitWords(el) {
+    var orig = el.innerHTML, words = [];
+    (function walk(n) {
+      Array.prototype.slice.call(n.childNodes).forEach(function (c) {
+        if (c.nodeType === 1) { walk(c); return; }
+        if (c.nodeType !== 3 || !c.data.trim()) return;
+        var f = d.createDocumentFragment();
+        c.data.split(/( +)/).forEach(function (p) {
+          if (!p) return;
+          if (/^ +$/.test(p)) { f.appendChild(d.createTextNode(p)); return; }
+          var s = d.createElement('span'); s.className = 'w'; s.textContent = p; f.appendChild(s); words.push(s);
+        });
+        c.parentNode.replaceChild(f, c);
+      });
+    })(el);
+    return { words: words, revert: function () { el.innerHTML = orig; } };
+  }
   function applyLang() {
     dropSplit();
     root.lang = lang === 'kk' ? 'kk' : 'ru';
@@ -170,11 +188,10 @@
       gsap.from(plane, { opacity: 0, duration: 1.4, delay: 0.1, ease: 'power2.out' });
       gsap.from('.sc-you-in', { scaleX: 0, opacity: 0, transformOrigin: '0 50%', duration: 1.1, delay: 0.6, ease: 'power3.out' });
     } else if (!reduce) {
-      gsap.set(h1, { opacity: 0 });
       var startH1 = function () {
-        gsap.set(h1, { opacity: 1 });
-        h1Split = new SplitText(h1, { type: 'words' });
-        gsap.from(h1Split.words, { yPercent: 60, opacity: 0, duration: 1, stagger: 0.07, delay: 0.1, onComplete: dropSplit });
+        h1Split = splitWords(h1);
+        gsap.from(h1Split.words, { top: '0.6em', opacity: 0, duration: 1, stagger: 0.07, delay: 0.1, onComplete: dropSplit });
+        root.classList.add('h1-go');
       };
       if (d.fonts && d.fonts.ready) { var fired = false, go = function () { if (!fired) { fired = true; startH1(); } }; d.fonts.ready.then(go); setTimeout(go, 500); } else startH1();
       gsap.from('.hero .kicker,.hero-lead,.hero-btns,.hero-ig', { y: 24, opacity: 0, duration: 1, stagger: 0.07, delay: 0.55 });
