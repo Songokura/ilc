@@ -739,3 +739,65 @@ body.lbx-open{overflow:hidden}
 /* вход заголовка героя без прыжка строк */
 .h1 .w{position:relative}
 @media (min-width:901px) and (prefers-reduced-motion:no-preference){.js:not(.h1-go) #h1{opacity:0}}
+
+/* ===== телефон: медиа сверху, текст снизу (правило 09.12.2026) ===== */
+.faces figcaption .fr{display:none}
+@media (max-width:900px){
+  .hero{--sh:clamp(176px,27svh,280px);display:block;min-height:0}
+  .scene{inset:auto;top:var(--hdr);left:0;right:0;height:var(--sh);perspective-origin:30% 40%}
+  .hero-in{padding-top:calc(var(--hdr) + var(--sh) + 6px);padding-bottom:30px}
+  .sc-plane{opacity:1;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 62%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 62%,transparent 100%)}
+  .sc-haze{background:linear-gradient(0deg,var(--n0) 0%,rgba(12,16,54,0) 26%),linear-gradient(180deg,var(--n0) 0%,rgba(12,16,54,0) 10%)}
+  .sc-light{background:radial-gradient(80% 70% at 80% 40%,rgba(74,88,232,.5),transparent 75%),radial-gradient(60% 60% at 30% 60%,rgba(35,42,120,.8),transparent 72%)}
+  .sc-head{color:#E4E8FF;border-bottom-color:rgba(190,198,255,.55)}
+  .sc-r span,.sc-slot span{color:rgba(214,220,255,.7)}
+  .sc-r b i{background:linear-gradient(90deg,rgba(186,196,255,.62),rgba(160,172,250,.38))}
+  .sc-r,.sc-slot{border-bottom-color:rgba(190,198,255,.24)}
+  .sc-front{display:none}
+  /* пути исключения: значок над заголовком, анимации есть куда уехать */
+  .way-t{flex-direction:column;align-items:flex-start;gap:16px}
+  /* команда: карточки фото с именем и должностью */
+  .team-in{display:flex;flex-direction:column;gap:0}
+  .team-tx{display:contents}
+  .team-tx>.sec-head{order:1}
+  .people{display:none}
+  .faces{order:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px;margin:4px 0 30px}
+  .faces-col{display:contents}
+  .faces .ph{aspect-ratio:auto;overflow:visible;background:none;border-radius:0;order:var(--o)}
+  .faces .ph[data-p="1"]{grid-column:1/-1}
+  .faces .ph img{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:6px;object-position:50% 14%}
+  .faces .ph[data-p="1"] img{aspect-ratio:5/4;object-position:50% 16%}
+  .faces .ph::after{display:none}
+  .faces .ph figcaption,.faces .ph.on figcaption{position:static;opacity:1;transform:none;background:none;padding:10px 0 0;font-size:15.5px}
+  .faces figcaption b{display:block;font-weight:600;line-height:1.25}
+  .faces figcaption .fr{display:block;margin-top:4px;font-size:13px;font-weight:400;line-height:1.38;color:var(--td2)}
+  .team.pick .faces .ph:not(.on) img{filter:none;opacity:1}
+  .faces .ph.on img,.faces .ph:hover img{transform:none}
+  .team-tx>.rv{order:3}
+}
+.faces .ph[data-p="1"]{--o:1}
+.faces .ph[data-p="2"]{--o:2}
+.faces .ph[data-p="3"]{--o:3}
+.faces .ph[data-p="4"]{--o:4}
+.faces .ph[data-p="5"]{--o:5}
+.faces .ph[data-p="6"]{--o:6}
+.faces .ph[data-p="7"]{--o:7}
+@media (max-width:900px) and (max-height:760px){.hero{--sh:clamp(120px,20svh,150px)}}
+@media (max-width:900px){
+  .hero-btns{flex-wrap:nowrap}
+  .hero-btns .btn:first-child{flex:1 1 auto;min-width:0}
+  .hero-btns .btn.hero-call{display:none}
+  .hero-btns .btn:first-child{flex:1 1 100%}
+}
+@media (max-width:900px) and (max-height:700px){
+  .hero .kicker{margin-bottom:12px}
+  .hero-lead{margin-top:12px;font-size:14.5px;line-height:1.45}
+  .hero-btns{margin-top:16px}
+}
+@media (max-width:900px){.sc-you-in,.sc-slot i{width:470px}.sc-you-in b{font-size:18px}}
+@media (max-width:900px){
+  .svc .svc-ph,.cont-ph{order:-1}
+  .lead-tx{display:flex;flex-direction:column}
+  .lead-tx .echo{order:-1;margin:0 0 18px}
+  .svc-row+.svc-row{margin-top:12px}
+}

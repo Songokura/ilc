@@ -173,7 +173,7 @@
     if (hasG) gsap.set(world, { scale: K }); else world.style.transform = 'scale(' + K + ')';
     /* телефон: сцена стоит ниже текста и кнопок, на коротком экране уходит за край и выезжает при прокрутке */
     if (mqM.matches) {
-      OY = Math.max(innerHeight * 0.8, heroIn.offsetTop + heroIn.offsetHeight + 90);
+      OY = Math.round(scene.offsetHeight * 0.62);
       scene.style.setProperty('--oy', OY + 'px');
     } else { OY = 0; scene.style.removeProperty('--oy'); }
   }
@@ -204,7 +204,8 @@
     /* выемка строки по прокрутке */
     if (!reduce) {
       var slotBox = $('#scSlot i'), slotNum = $('#scSlot span');
-      var tl = gsap.timeline({
+      /* телефон: сцена сверху, текст снизу; выемка играет сама, без пина прокрутки */
+      var tl = mqM.matches ? gsap.timeline({ defaults: { ease: 'none' }, delay: 1.1, paused: false }) : gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
           trigger: hero, start: 'top top', end: function () { return '+=' + Math.round(innerHeight * (mqM.matches ? 0.95 : 1.35)); },
@@ -224,13 +225,7 @@
         .to('.sc-you-in em', { clipPath: 'inset(0 0% 0 0)', duration: 0.12, ease: 'power2.out' }, 0.84)
         .to('.hero-scroll', { opacity: 0, duration: 0.1 }, 0.1)
         .to({}, { duration: 0.04 }, 0.96);
-      if (mqM.matches) {
-        /* телефон: текст уступает экран, Перечень выезжает в центр и разыгрывается крупно */
-        tl.to(heroIn, { y: function () { return -innerHeight * 0.22; }, opacity: 0, duration: 0.3, ease: 'power2.in' }, 0)
-          .to('.sc-haze', { opacity: 0.25, duration: 0.34, ease: 'power2.inOut' }, 0)
-          .to(world, { y: function () { return -(OY - innerHeight * 0.5); }, duration: 0.4, ease: 'power2.inOut' }, 0)
-          .to(world, { y: function () { return -(OY - innerHeight * 0.5) - innerHeight * 0.05; }, duration: 0.3, ease: 'none' }, 0.66);
-      }
+      if (mqM.matches) tl.timeScale(0.36);
     } else {
       gsap.set('.sc-you-in em', { clipPath: 'inset(0 0% 0 0)' });
       gsap.set('.sc-you-bars', { opacity: 0 });
