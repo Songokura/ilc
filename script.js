@@ -148,16 +148,26 @@
   var RH = 56, heroOn = !mqM.matches;
   function bar(w, x) { return '<b style="width:' + w + 'px"><i style="width:' + x + 'px"></i></b>'; }
   function rnd(a, b) { return Math.round(a + Math.random() * (b - a)); }
-  function rowHtml(n) {
-    var h = '<div class="sc-r"><span>' + ('0000' + n).slice(-4) + '</span>';
-    for (var g = 0; g < 4; g++) h += bar(640, rnd(190, 500)) + bar(200, rnd(90, 130)) + bar(190, rnd(60, 96));
+  /* растворение краёв - прозрачностью цвета каждой полосы, без mask и opacity на 3D-слое:
+     Firefox на видеокарте рисует такой слой отдельной текстурой и при ширине больше её предела теряет его целиком */
+  var PW = 2500, PH = 904;
+  function fx(x) { var u = x / PW; return u < 0.15 ? u / 0.15 : u <= 0.38 ? 1 : Math.max(0, (0.98 - u) / 0.6); }
+  function fy(k) { var u = (64 + 56 * k + 28) / PH; return u <= 0.62 ? 1 : Math.max(0, (0.98 - u) / 0.36); }
+  function a2(v) { return Math.round(v * 100) / 100; }
+  function rowHtml(n, k) {
+    var v = fy(k), x = 420;
+    var h = '<div class="sc-r" style="--rv:' + a2(v) + '"><span style="--a:' + a2(fx(372) * v) + '">' + ('0000' + n).slice(-4) + '</span>';
+    for (var g = 0; g < 2; g++) [[640, rnd(190, 500)], [200, rnd(90, 130)], [190, rnd(60, 96)]].forEach(function (b) {
+      h += '<b style="width:' + b[0] + 'px"><i style="width:' + b[1] + 'px;--a:' + a2(fx(x + b[1] / 2) * v) + '"></i></b>';
+      x += b[0];
+    });
     return h + '</div>';
   }
   (function build() {
     var n = 408, a = '', b = '', i;
-    for (i = 0; i < 5; i++) a += rowHtml(n++);
+    for (i = 0; i < 5; i++) a += rowHtml(n++, i);
     var slotN = n++;
-    for (i = 0; i < 9; i++) b += rowHtml(n++);
+    for (i = 0; i < 9; i++) b += rowHtml(n++, i + 6);
     $('#scBefore').innerHTML = a; $('#scAfter').innerHTML = b;
     $('#scSlot').insertAdjacentHTML('afterbegin', '<span>' + ('0000' + slotN).slice(-4) + '</span>');
     var dust = '', k;
@@ -216,7 +226,7 @@
     if (!reduce && mqM.matches) {
       /* телефон: заголовок и лид видны сразу (это LCP), въезжают только кнопки */
       gsap.from('.hero .kicker,.hero-btns,.hero-ig', { y: 18, opacity: 0, duration: 0.8, stagger: 0.07, delay: 0.15 });
-      gsap.from(plane, { opacity: 0, duration: 1.4, delay: 0.1, ease: 'power2.out' });
+      gsap.from(plane, { '--dim': 0, duration: 1.4, delay: 0.1, ease: 'power2.out' });
       gsap.from('.sc-you-in', { scaleX: 0, opacity: 0, transformOrigin: '0 50%', duration: 1.1, delay: 0.6, ease: 'power3.out' });
     } else if (!reduce) {
       var startH1 = function () {
@@ -226,7 +236,7 @@
       };
       if (d.fonts && d.fonts.ready) { var fired = false, go = function () { if (!fired) { fired = true; startH1(); } }; d.fonts.ready.then(go); setTimeout(go, 500); } else startH1();
       gsap.from('.hero .kicker,.hero-lead,.hero-btns,.hero-ig', { y: 24, opacity: 0, duration: 1, stagger: 0.07, delay: 0.55 });
-      gsap.from(plane, { opacity: 0, duration: 1.6, delay: 0.1, ease: 'power2.out' });
+      gsap.from(plane, { '--dim': 0, duration: 1.6, delay: 0.1, ease: 'power2.out' });
       gsap.from(world, { x: 180, duration: 2.2, delay: 0.1, ease: 'power3.out' });
       gsap.from('.sc-you-in', { scaleX: 0, opacity: 0, transformOrigin: '0 50%', duration: 1.1, delay: 1.0, ease: 'power3.out' });
       gsap.from('.sc-you-in b', { opacity: 0, x: -16, duration: 0.8, delay: 1.5 });
@@ -251,7 +261,7 @@
         .to('#scAfter', { y: -RH, duration: 0.26, ease: 'power2.inOut' }, 0.5)
         .to(slotBox, { opacity: 0, scaleY: 0, duration: 0.2 }, 0.5)
         .to(slotNum, { opacity: 0, duration: 0.1 }, 0.5)
-        .to(plane, { opacity: 0.55, duration: 0.3 }, 0.62)
+        .to(plane, { '--dim': 0.55, duration: 0.3 }, 0.62)
         .to('.sc-you-bars', { opacity: 0, duration: 0.06 }, 0.8)
         .to('.sc-you-in em', { clipPath: 'inset(0 0% 0 0)', duration: 0.12, ease: 'power2.out' }, 0.84)
         .to('.hero-scroll', { opacity: 0, duration: 0.1 }, 0.1)

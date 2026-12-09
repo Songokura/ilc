@@ -862,11 +862,15 @@ body.lbx-open{overflow:hidden}
   .faces .ph{aspect-ratio:auto;height:100%}
 }
 @media (min-width:901px) and (max-width:1199px){.faces{height:auto;align-self:center;grid-template-rows:none}.faces .ph{height:auto;aspect-ratio:4/5}}
-/* Safari: маска на 3D-слое пропадает при перерисовке (пин прокрутки) - растворение краёв на строках внутри плоскости */
+/* 3D-плоскость героя на компьютере: ни mask, ни opacity на ней и внутри (Firefox теряет большой слой); растворение - цветом, --dim - затемнение */
 @media (min-width:901px){
-  .sc-plane{-webkit-mask-image:none;mask-image:none}
-  .sc-head,.sc-r,.sc-slot{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 15%,#000 38%,transparent 98%);mask-image:linear-gradient(90deg,transparent 0,#000 15%,#000 38%,transparent 98%)}
-  #scAfter .sc-r:nth-child(3){opacity:.86}#scAfter .sc-r:nth-child(4){opacity:.68}#scAfter .sc-r:nth-child(5){opacity:.5}
-  #scAfter .sc-r:nth-child(6){opacity:.34}#scAfter .sc-r:nth-child(7){opacity:.2}#scAfter .sc-r:nth-child(n+8){opacity:.08}
-  .sc-sweep{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 95%);mask-image:linear-gradient(180deg,#000 55%,transparent 95%)}
+  .sc-plane{--dim:1;width:2500px;-webkit-mask-image:none;mask-image:none;opacity:1}
+  .sc-head{color:rgba(214,220,255,calc(.82 * var(--dim)));border-bottom:0;background:linear-gradient(90deg,transparent 0,rgba(190,198,255,calc(.34 * var(--dim))) 15%,rgba(190,198,255,calc(.34 * var(--dim))) 38%,transparent 98%) bottom/100% 2px no-repeat}
+  .sc-r,.sc-slot{border-bottom:0;background:linear-gradient(90deg,transparent 0,rgba(190,198,255,calc(.13 * var(--rv,1) * var(--dim))) 15%,rgba(190,198,255,calc(.13 * var(--rv,1) * var(--dim))) 38%,transparent 98%) bottom/100% 1px no-repeat}
+  .sc-slot::after{display:none}
+  .sc-r span,.sc-slot span{color:rgba(190,198,255,calc(.42 * var(--a,1) * var(--dim)))}
+  .sc-r b i{background:linear-gradient(90deg,rgba(176,186,255,calc(.36 * var(--a,1) * var(--dim))),rgba(150,162,246,calc(.2 * var(--a,1) * var(--dim))))}
+  .sc-sweep{background:radial-gradient(ellipse 50% 45% at 50% 32%,rgba(150,164,255,calc(.13 * var(--dim))),rgba(150,164,255,0))}
 }
+/* шапка: меню по центру между логотипом и правой группой, промежутки равные */
+@media (min-width:1241px){.hdr-in .nav{margin-left:auto;margin-right:auto}.hdr-in .hdr-right{margin-left:0}}
