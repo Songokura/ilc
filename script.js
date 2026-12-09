@@ -144,7 +144,7 @@
   sweep();
 
   /* ---------- сцена «Перечень» ---------- */
-  var hero = $('#hero'), scene = $('#scene'), world = $('#scWorld'), plane = $('#scPlane'), you = $('#scYou');
+  var hero = $('#hero'), scene = $('#scene'), world = $$('#scWorld,#scWorldYou'), plane = $('#scPlane'), you = $('#scYou');
   var RH = 56, heroOn = !mqM.matches;
   function bar(w, x) { return '<b style="width:' + w + 'px"><i style="width:' + x + 'px"></i></b>'; }
   function rnd(a, b) { return Math.round(a + Math.random() * (b - a)); }
@@ -201,7 +201,7 @@
   var K = 1, OY = 0, heroIn = $('.hero-in');
   function fit() {
     K = mqM.matches ? Math.min(Math.max(innerWidth / 520, 0.62), 0.9) : Math.min(Math.max(innerHeight / 880, 0.72), 1.7) * Math.min(1, Math.max(innerWidth / 1380, 0.8));
-    if (hasG) gsap.set(world, { scale: K }); else world.style.transform = 'scale(' + K + ')';
+    if (hasG) gsap.set(world, { scale: K }); else world.forEach(function (w) { w.style.transform = 'scale(' + K + ')'; });
     /* телефон: сцена стоит ниже текста и кнопок, на коротком экране уходит за край и выезжает при прокрутке */
     if (mqM.matches) {
       OY = Math.round(scene.offsetHeight * 0.62);
