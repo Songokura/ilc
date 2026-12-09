@@ -873,4 +873,4 @@ body.lbx-open{overflow:hidden}
   .sc-sweep{background:radial-gradient(ellipse 50% 45% at 50% 32%,rgba(150,164,255,calc(.13 * var(--dim))),rgba(150,164,255,0))}
 }
 /* шапка: меню по центру между логотипом и правой группой, промежутки равные */
-@media (min-width:1241px){.hdr-in .nav{margin-left:auto;margin-right:auto}.hdr-in .hdr-right{margin-left:0}}
+@media (min-width:1241px){.hdr-in{justify-content:center;gap:clamp(36px,3vw,56px)}.hdr-in .nav{margin-left:0;margin-right:0}.hdr-in .hdr-right{margin-left:0}}
