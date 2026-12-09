@@ -704,7 +704,7 @@ svg{width:20px;height:20px;flex:none}
 .lt:focus-visible{outline:2px solid var(--or);outline-offset:4px;border-radius:4px}
 .lt b{font-size:16px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
 .lt-t{margin-top:-4px;font-size:13.5px;line-height:1.4;color:var(--tl2)}
-@media (max-width:900px){.lt-head{align-items:flex-start;flex-direction:column}.lt-nav{display:none}.lt-track{grid-auto-columns:62%;gap:12px}.arr{width:46px;height:46px}}
+@media (max-width:900px){.lt-head{align-items:stretch;flex-direction:column;gap:14px}.lt-head>div:first-child{min-width:0}.lt-nav{align-self:flex-end}.lt-track{grid-auto-columns:62%;gap:12px}.arr{width:46px;height:46px}}
 
 /* окно просмотра письма */
 .lbx{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(8,10,34,.94);color:#fff;overflow:hidden}
