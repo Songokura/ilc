@@ -730,3 +730,8 @@ body.lbx-open{overflow:hidden}
 .soc-f a{border-color:var(--ln-d);color:#fff}
 .soc-f a:hover{background:#fff;border-color:#fff;color:var(--tl)}
 .soc-f .soc-wa{color:#25D366}
+
+/* реестр госзакупок */
+.reestr{border-top:1px solid var(--ln-d);background:linear-gradient(180deg,var(--n0),#10154a)}
+.rs-cta{display:flex;flex-wrap:wrap;gap:12px}
+@media (max-width:900px){.rs-cta{flex-direction:column}}
