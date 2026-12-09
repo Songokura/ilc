@@ -19,6 +19,7 @@
     'wa.audit': 'Здравствуйте. Готовим заявку на закупку Самрук-Қазына. Прошу провести аудит тендерной заявки до подачи.',
     'wa.appeal': 'Здравствуйте. Не согласны с протоколом итогов закупки Самрук-Қазына. Прошу оценить основания для обжалования.',
     'wa.common': 'Здравствуйте. Пишу с сайта ILC по вопросу тендерного спора.',
+    'hc.b': 'Реестр госзакупок',
     'wa.form': 'Здравствуйте. Заявка с сайта ILC. Имя: {name}. Телефон: {phone}. Компания / БИН: {company}. Ситуация: {situation}.'
   };
   $$('[data-i18n]').forEach(function (el) { var k = el.getAttribute('data-i18n'); if (!(k in RU)) RU[k] = el.innerHTML; });
@@ -144,7 +145,7 @@
 
   /* ---------- сцена «Перечень» ---------- */
   var hero = $('#hero'), scene = $('#scene'), world = $('#scWorld'), plane = $('#scPlane'), you = $('#scYou');
-  var RH = 56, heroOn = true;
+  var RH = 56, heroOn = !mqM.matches;
   function bar(w, x) { return '<b style="width:' + w + 'px"><i style="width:' + x + 'px"></i></b>'; }
   function rnd(a, b) { return Math.round(a + Math.random() * (b - a)); }
   function rowHtml(n) {
@@ -165,6 +166,21 @@
       dust += '<i' + (k % 6 === 0 ? ' class="o"' : '') + ' style="left:' + rnd(30, 100) + '%;top:' + rnd(8, 96) + '%;width:' + s + 'px;height:' + s + 'px;--o:' + (s > 3 ? 0.22 : 0.6) + ';--dx:' + rnd(-90, 40) + 'px;--dy:' + rnd(-140, -40) + 'px;animation-duration:' + rnd(9, 22) + 's;animation-delay:-' + rnd(0, 20) + 's' + (s > 3 ? ';filter:blur(2px)' : '') + '"></i>';
     }
     $('#scDust').innerHTML = dust;
+  })();
+
+  /* телефон: карточка-документ, шапка листа чередует Перечень и Реестр */
+  (function () {
+    var card = $('#hcard'), head = $('#hcHead');
+    if (!card || !mqM.matches) return;
+    if (reduce) { card.classList.add('done'); return; }
+    var n = 0;
+    function cycle() {
+      card.classList.remove('go');
+      var key = n++ % 2 ? 'hc.b' : 'hc.a';
+      head.setAttribute('data-i18n', key); head.innerHTML = tr(key);
+      void card.offsetWidth; card.classList.add('go');
+    }
+    setTimeout(function () { cycle(); setInterval(cycle, 6200); }, 350);
   })();
 
   var K = 1, OY = 0, heroIn = $('.hero-in');
@@ -252,13 +268,6 @@
     if (!reduce) {
       $$('[data-par]').forEach(function (img) {
         gsap.fromTo(img, { yPercent: -5, scale: 1.12 }, { yPercent: 5, scale: 1.12, ease: 'none', scrollTrigger: { trigger: img.parentNode, start: 'top bottom', end: 'bottom top', scrub: true } });
-      });
-      var mm = gsap.matchMedia();
-      mm.add('(min-width: 901px)', function () {
-        [[-34, 34], [46, -46], [-58, 20]].forEach(function (v, i) {
-          var c = $('.faces-col[data-col="' + (i + 1) + '"]');
-          gsap.fromTo(c, { y: v[0] }, { y: v[1], ease: 'none', scrollTrigger: { trigger: '#faces', start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
-        });
       });
     }
     addEventListener('load', function () { ScrollTrigger.refresh(); });
