@@ -855,3 +855,10 @@ body.lbx-open{overflow:hidden}
   .hcard.go .hc-you strong::after{animation:hcLine .5s var(--ease) 1s forwards}
   .hcard.done .hc-you strong::after{transform:none}
 }
+
+/* команда на компьютере: фото по высоте списка имён, верхний ряд выше */
+@media (min-width:901px){
+  .faces{align-self:start;height:520px;grid-template-rows:minmax(0,1.4fr) minmax(0,1fr)}
+  .faces .ph{aspect-ratio:auto;height:100%}
+}
+@media (min-width:901px) and (max-width:1199px){.faces{height:auto;align-self:center;grid-template-rows:none}.faces .ph{height:auto;aspect-ratio:4/5}}

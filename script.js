@@ -183,6 +183,21 @@
     setTimeout(function () { cycle(); setInterval(cycle, 6200); }, 350);
   })();
 
+  /* команда: блок фото от верхней до нижней линии списка имён */
+  (function () {
+    var faces = $('#faces'), people = $('#people'), teamIn = $('.team-in');
+    if (!faces || !people) return;
+    function teamFit() {
+      if (mqM.matches || innerWidth < 1200) { faces.style.marginTop = ''; faces.style.height = ''; return; }
+      var p = people.getBoundingClientRect(), t = teamIn.getBoundingClientRect();
+      faces.style.marginTop = Math.round(p.top - t.top) + 'px';
+      faces.style.height = Math.round(p.height) + 'px';
+    }
+    teamFit(); addEventListener('resize', teamFit);
+    if (window.ResizeObserver) new ResizeObserver(teamFit).observe(people);
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(teamFit);
+  })();
+
   var K = 1, OY = 0, heroIn = $('.hero-in');
   function fit() {
     K = mqM.matches ? Math.min(Math.max(innerWidth / 520, 0.62), 0.9) : Math.min(Math.max(innerHeight / 880, 0.72), 1.7) * Math.min(1, Math.max(innerWidth / 1380, 0.8));
